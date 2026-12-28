@@ -11,9 +11,6 @@ from pathlib import Path
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow.keras import layers, models, callbacks
 
-# ============================================================
-# 1. KONFIGURASI
-# ============================================================
 
 SEED = 42
 IMG_SIZE = (224, 224)
@@ -31,9 +28,6 @@ print("=" * 60)
 print("TRAINING MODEL CUSTOM CNN")
 print("=" * 60)
 
-# ============================================================
-# 2. LOAD DATASET
-# ============================================================
 
 train_ds = tf.keras.utils.image_dataset_from_directory(
     DATA_DIR / "train",
@@ -58,13 +52,9 @@ num_classes = len(class_names)
 print("\nJumlah kelas:", num_classes)
 print("Nama kelas:", class_names)
 
-# Simpan nama kelas
 with open(MODEL_DIR / "class_names.json", "w") as f:
     json.dump(class_names, f, indent=4)
 
-# ============================================================
-# 3. CLASS WEIGHTS
-# ============================================================
 
 class_counts = np.zeros(num_classes, dtype=np.int64)
 
@@ -89,9 +79,6 @@ print("\nClass weights:")
 for name, weight in zip(class_names, weights):
     print(f"{name:15s}: {weight:.4f}")
 
-# ============================================================
-# 4. DATA AUGMENTATION
-# ============================================================
 
 data_augmentation = tf.keras.Sequential([
     layers.RandomFlip("horizontal"),
@@ -99,41 +86,32 @@ data_augmentation = tf.keras.Sequential([
     layers.RandomZoom(0.10),
 ], name="data_augmentation")
 
-# ============================================================
-# 5. MEMBANGUN ARSITEKTUR CNN
-# ============================================================
 
 inputs = layers.Input(shape=(224, 224, 3))
 
-# Augmentation dan normalisasi
 x = data_augmentation(inputs)
 x = layers.Rescaling(1./255)(x)
 
-# Convolution Block 1
 x = layers.Conv2D(
     32, (3, 3), padding="same", activation="relu"
 )(x)
 x = layers.BatchNormalization()(x)
 x = layers.MaxPooling2D((2, 2))(x)
 
-# Convolution Block 2
 x = layers.Conv2D(
     64, (3, 3), padding="same", activation="relu"
 )(x)
 x = layers.BatchNormalization()(x)
 x = layers.MaxPooling2D((2, 2))(x)
 
-# Convolution Block 3
 x = layers.Conv2D(
     128, (3, 3), padding="same", activation="relu"
 )(x)
 x = layers.BatchNormalization()(x)
 x = layers.MaxPooling2D((2, 2))(x)
 
-# Feature extraction
 x = layers.GlobalAveragePooling2D()(x)
 
-# Classification
 x = layers.Dense(128, activation="relu")(x)
 x = layers.Dropout(0.4)(x)
 
@@ -148,9 +126,6 @@ model = models.Model(
     name="Custom_CNN"
 )
 
-# ============================================================
-# 6. COMPILE MODEL
-# ============================================================
 
 model.compile(
     optimizer=tf.keras.optimizers.Adam(
@@ -162,9 +137,6 @@ model.compile(
 
 model.summary()
 
-# ============================================================
-# 7. CALLBACKS
-# ============================================================
 
 callback_list = [
     callbacks.EarlyStopping(
@@ -190,9 +162,6 @@ callback_list = [
     )
 ]
 
-# ============================================================
-# 8. TRAINING
-# ============================================================
 
 print("\nMemulai training Custom CNN...\n")
 
@@ -205,9 +174,6 @@ history = model.fit(
     verbose=1
 )
 
-# ============================================================
-# 9. SIMPAN HASIL TRAINING
-# ============================================================
 
 history_df = pd.DataFrame(history.history)
 
@@ -216,12 +182,8 @@ history_df.to_csv(
     index=False
 )
 
-# Simpan model final dengan bobot terbaik
 model.save(MODEL_DIR / "cnn_final.keras")
 
-# ============================================================
-# 10. HASIL AKHIR
-# ============================================================
 
 best_epoch = int(np.argmin(history.history["val_loss"]))
 

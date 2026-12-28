@@ -10,9 +10,6 @@ import cv2
 from PIL import Image
 from pathlib import Path
 
-# ============================================================
-# 1. KONFIGURASI
-# ============================================================
 
 BASE_DIR = Path(__file__).resolve().parent
 LOGO_PATH = BASE_DIR / "logo_ikon.png"
@@ -22,11 +19,9 @@ CLASS_PATH = BASE_DIR / "models" / "class_names.json"
 
 IMAGE_SIZE = (224, 224)
 
-# Isi dengan akurasi test model CNN Anda, contoh: CNN_ACCURACY = 65.20
 CNN_ACCURACY = 39.00
 MOBILENET_ACCURACY = 73.60
 
-# Isi dengan akurasi test model CNN Anda, contoh: CNN_ACCURACY = 65.20
 CNN_ACCURACY = 39.00
 MOBILENET_ACCURACY = 73.60
 
@@ -38,9 +33,6 @@ st.set_page_config(
 )
 
 
-# ============================================================
-# 2. CSS
-# ============================================================
 
 st.markdown("""
 <style>
@@ -58,7 +50,6 @@ st.markdown("""
     .block-container, [data-testid="stMainBlockContainer"] {
         max-width: 100% !important; padding: 0 clamp(18px, 5vw, 96px) 32px !important; }
 
-    /* navbar */
     .st-key-nav { border-bottom: 1px solid var(--line); padding: 16px 0; }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px;
              letter-spacing: -.02em; white-space: nowrap; }
@@ -73,7 +64,6 @@ st.markdown("""
     .stApp [data-testid="stRadioOption"][data-selected="true"] p,
     .stApp [data-testid="stRadioOption"]:hover p { color: var(--ink); }
 
-    /* tombol */
     .stButton > button { background: #fff; border: 1px solid var(--line); border-radius: 10px;
                          padding: 11px 22px; transition: .2s; }
     .stButton > button p { font-weight: 700; font-size: 14px; white-space: nowrap; }
@@ -82,7 +72,6 @@ st.markdown("""
     .stApp .stButton > button[data-testid="stBaseButton-primary"] p { color: #fff; }
     .stButton > button[data-testid="stBaseButton-primary"]:hover { background: var(--red-dark); }
 
-    /* beranda */
     .stApp .hero h1 { font-size: clamp(34px, 4.6vw, 68px); font-weight: 800; letter-spacing: -.04em;
                       line-height: 1.1; padding: 0; margin: 0 0 20px; }
     .hero h1 em { font-style: normal; color: var(--red); }
@@ -108,7 +97,6 @@ st.markdown("""
     .stApp .title h1 { font-size: clamp(28px, 3vw, 44px); font-weight: 800; letter-spacing: -.035em; padding: 0; margin: 0 0 8px; }
     .stApp .title p { color: var(--muted); margin: 0; }
 
-    /* upload */
     [data-testid="stFileUploaderDropzone"] {
         background: #fff; border: 2px dashed #F5B5B5; border-radius: 14px; min-height: 260px; padding: 28px;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
@@ -133,7 +121,6 @@ st.markdown("""
     .st-key-preview img { width: 100%; height: 380px; object-fit: contain; border: 1px solid var(--line);
                           border-radius: 14px; animation: fade .4s ease both; }
 
-    /* hasil */
     .label { font-size: 13px; font-weight: 700; margin: 30px 0 12px; }
     .result { border: 1px solid var(--line); border-radius: 14px; padding: 28px; animation: fade .5s ease both; }
     .result small { color: var(--muted); }
@@ -148,7 +135,6 @@ st.markdown("""
 
     .stApp [data-testid="stCaptionContainer"] { opacity: 1; }
 
-    /* tentang model */
     .stat b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -.03em; }
     .stat span { color: var(--muted); font-size: 13px; }
     .tags span { display: inline-block; border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px;
@@ -233,9 +219,6 @@ def hero_art():
     block(f'<img class="art" alt="Ilustrasi komponen komputer" src="data:image/svg+xml;base64,{data}">')
 
 
-# ============================================================
-# 3. LOAD MODEL DAN CLASS
-# ============================================================
 
 @st.cache_resource
 def load_model():
@@ -267,9 +250,6 @@ except Exception as error:
     st.stop()
 
 
-# ============================================================
-# 4. FUNGSI PREPROCESSING
-# ============================================================
 
 def preprocess_image(image):
     image = image.convert("RGB")
@@ -281,9 +261,6 @@ def preprocess_image(image):
     return image_array
 
 
-# ============================================================
-# 5. FUNGSI PREDIKSI
-# ============================================================
 
 def predict_image(image):
     image_array = preprocess_image(image)
@@ -306,9 +283,6 @@ def predict_image(image):
     return results
 
 
-# ============================================================
-# 6. FUNGSI GRAD-CAM
-# ============================================================
 
 def find_last_conv_layer(model):
     for layer in reversed(model.layers):
@@ -327,38 +301,30 @@ def make_gradcam(image_array, model, class_index):
     Membuat heatmap Grad-CAM menggunakan MobileNetV2.
     """
 
-    # Ambil backbone MobileNetV2
     backbone = model.get_layer("mobilenetv2_1.00_224")
 
-    # Ambil layer konvolusi terakhir
     last_conv_layer = backbone.get_layer("out_relu")
 
-    # Model ekstraksi feature map dari backbone
     feature_model = tf.keras.Model(
         inputs=backbone.inputs,
         outputs=last_conv_layer.output
     )
 
-    # Layer classifier
     gap_layer = model.get_layer("global_average_pooling2d")
     dropout1 = model.get_layer("dropout")
     dense1 = model.get_layer("dense")
     dropout2 = model.get_layer("dropout_1")
     output_layer = model.get_layer("dense_1")
 
-    # Jalankan preprocessing dan ekstraksi fitur
     with tf.GradientTape() as tape:
 
-        # Augmentasi tidak diperlukan saat inferensi
         x = model.get_layer("data_augmentation")(
             image_array,
             training=False
         )
 
-        # Preprocessing MobileNetV2
         x = tf.keras.applications.mobilenet_v2.preprocess_input(x)
 
-        # Feature map
         conv_outputs = feature_model(
             x,
             training=False
@@ -366,7 +332,6 @@ def make_gradcam(image_array, model, class_index):
 
         tape.watch(conv_outputs)
 
-        # Classifier
         x = gap_layer(conv_outputs)
         x = dropout1(x, training=False)
         x = dense1(x)
@@ -375,28 +340,23 @@ def make_gradcam(image_array, model, class_index):
 
         loss = predictions[:, class_index]
 
-    # Gradien
     gradients = tape.gradient(loss, conv_outputs)
 
     if gradients is None:
         raise ValueError("Gradien Grad-CAM tidak berhasil dihitung.")
 
-    # Global average pooling pada gradien
     pooled_gradients = tf.reduce_mean(
         gradients,
         axis=(0, 1, 2)
     )
 
-    # Ambil feature map gambar pertama
     conv_outputs = conv_outputs[0]
 
-    # Hitung heatmap
     heatmap = tf.reduce_sum(
         conv_outputs * pooled_gradients,
         axis=-1
     )
 
-    # Normalisasi
     heatmap = tf.maximum(heatmap, 0)
 
     max_value = tf.reduce_max(heatmap)
@@ -438,9 +398,6 @@ def overlay_gradcam(image, heatmap):
     return result
 
 
-# ============================================================
-# 7. NAVIGASI
-# ============================================================
 
 def go(page):
     st.session_state.menu = page
@@ -474,9 +431,6 @@ with st.container(key="nav"):
                       on_click=go, args=("Identifikasi",))
 
 
-# ============================================================
-# 8. BERANDA
-# ============================================================
 
 if menu == "Beranda":
 
@@ -511,9 +465,6 @@ if menu == "Beranda":
     ])
 
 
-# ============================================================
-# 9. HALAMAN IDENTIFIKASI
-# ============================================================
 
 elif menu == "Identifikasi":
 
@@ -553,9 +504,6 @@ elif menu == "Identifikasi":
         else:
             block('<div class="empty">Pratinjau gambar akan tampil di sini</div>')
 
-    # ========================================================
-    # 10. HASIL IDENTIFIKASI
-    # ========================================================
 
     if predict_button:
 
@@ -596,9 +544,6 @@ elif menu == "Identifikasi":
                     block('<div class="label">Top 3 Prediksi</div>')
                     bars([(item["class"].upper(), item["confidence"] * 100) for item in predictions])
 
-                # ====================================================
-                # 11. GRAD-CAM
-                # ====================================================
 
                 if show_gradcam:
 
@@ -629,9 +574,6 @@ elif menu == "Identifikasi":
                         "bukan bukti pasti alasan model mengambil keputusan."
                     )
 
-# ============================================================
-# 12. HALAMAN TENTANG MODEL
-# ============================================================
 
 elif menu == "Tentang Model":
 
@@ -701,7 +643,6 @@ elif menu == "Tentang Model":
         '</div>'
     )
 
-    # DATA HASIL EVALUASI
     cnn_metrics = {"Accuracy": 39.00, "Precision": 39.97, "Recall": 39.19, "F1-Score": 37.41}
     mobilenet_metrics = {"Accuracy": 73.60, "Precision": 74.77, "Recall": 72.88, "F1-Score": 72.76}
     metrics = list(cnn_metrics)
@@ -738,7 +679,6 @@ elif menu == "Tentang Model":
          for m in metrics]
     )
 
-    # HASIL PER KELAS
     kelas = [
         "Cables", "Case", "CPU", "GPU", "HDD", "Headset", "Keyboard",
         "Microphone", "Monitor", "Motherboard", "Mouse", "RAM", "Speakers", "Webcam"
@@ -801,7 +741,6 @@ elif menu == "Tentang Model":
         "komputer."
     ]
 
-    # HTML disusun tanpa indentasi agar tidak dibaca Markdown sebagai blok kode
     block(
         '<style>'
         '.kesimpulan { display: flex; flex-wrap: wrap; border: 1px solid #EAEAEA; border-radius: 14px; overflow: hidden; }'
@@ -822,9 +761,6 @@ elif menu == "Tentang Model":
     )
 
 
-# ============================================================
-# 13. FOOTER
-# ============================================================
 
 block(
     '<div class="footer">'

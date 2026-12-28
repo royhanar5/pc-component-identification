@@ -16,9 +16,6 @@ from sklearn.metrics import (
     confusion_matrix
 )
 
-# ============================================================
-# 1. KONFIGURASI
-# ============================================================
 
 TEST_DIR = "dataset_split/test"
 MODEL_DIR = "models"
@@ -34,9 +31,6 @@ print("EVALUASI MODEL CNN DAN MOBILENETV2")
 print("=" * 60)
 
 
-# ============================================================
-# 2. MEMUAT DATA TEST
-# ============================================================
 
 test_ds = tf.keras.utils.image_dataset_from_directory(
     TEST_DIR,
@@ -54,9 +48,6 @@ print("Jumlah kelas       :", num_classes)
 print("Nama kelas         :", class_names)
 
 
-# ============================================================
-# 3. MENGAMBIL LABEL ASLI
-# ============================================================
 
 y_true = np.concatenate([
     labels.numpy()
@@ -66,9 +57,6 @@ y_true = np.concatenate([
 print("\nJumlah label test:", len(y_true))
 
 
-# ============================================================
-# 4. FUNGSI EVALUASI MODEL
-# ============================================================
 
 def evaluate_model(model_path, model_name):
 
@@ -81,15 +69,12 @@ def evaluate_model(model_path, model_name):
             f"Model tidak ditemukan: {model_path}"
         )
 
-    # Memuat model terbaik
     model = tf.keras.models.load_model(model_path)
 
-    # Prediksi data test
     predictions = model.predict(test_ds, verbose=1)
 
     y_pred = np.argmax(predictions, axis=1)
 
-    # Menghitung metrik
     accuracy = accuracy_score(y_true, y_pred)
 
     precision = precision_score(
@@ -113,7 +98,6 @@ def evaluate_model(model_path, model_name):
         zero_division=0
     )
 
-    # Menampilkan hasil
     print("\nHASIL EVALUASI")
     print("-" * 40)
     print(f"Accuracy  : {accuracy:.4f}")
@@ -121,7 +105,6 @@ def evaluate_model(model_path, model_name):
     print(f"Recall    : {recall:.4f}")
     print(f"F1-Score  : {f1:.4f}")
 
-    # Classification report
     report = classification_report(
         y_true,
         y_pred,
@@ -133,7 +116,6 @@ def evaluate_model(model_path, model_name):
     print("\nCLASSIFICATION REPORT")
     print(report)
 
-    # Simpan classification report
     report_dict = classification_report(
         y_true,
         y_pred,
@@ -147,7 +129,6 @@ def evaluate_model(model_path, model_name):
         f"{RESULT_DIR}/{model_name.lower()}_classification_report.csv"
     )
 
-    # Confusion matrix
     cm = confusion_matrix(
         y_true,
         y_pred,
@@ -188,9 +169,6 @@ def evaluate_model(model_path, model_name):
     }
 
 
-# ============================================================
-# 5. EVALUASI CNN
-# ============================================================
 
 cnn_result = evaluate_model(
     model_path=f"{MODEL_DIR}/best_cnn.keras",
@@ -198,9 +176,6 @@ cnn_result = evaluate_model(
 )
 
 
-# ============================================================
-# 6. EVALUASI MOBILENETV2
-# ============================================================
 
 mobilenet_result = evaluate_model(
     model_path=f"{MODEL_DIR}/best_mobilenetv2.keras",
@@ -208,9 +183,6 @@ mobilenet_result = evaluate_model(
 )
 
 
-# ============================================================
-# 7. PERBANDINGAN HASIL
-# ============================================================
 
 results = pd.DataFrame([
     cnn_result,
@@ -229,9 +201,6 @@ results.to_csv(
 )
 
 
-# ============================================================
-# 8. VISUALISASI PERBANDINGAN
-# ============================================================
 
 metrics = ["Accuracy", "Precision", "Recall", "F1-Score"]
 
@@ -268,9 +237,6 @@ plt.savefig(
 plt.close()
 
 
-# ============================================================
-# 9. SIMPAN RINGKASAN JSON
-# ============================================================
 
 with open(
     f"{RESULT_DIR}/model_comparison.json",

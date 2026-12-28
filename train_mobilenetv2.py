@@ -11,9 +11,6 @@ from pathlib import Path
 from sklearn.utils.class_weight import compute_class_weight
 from tensorflow.keras import layers, models, callbacks
 
-# ============================================================
-# 1. KONFIGURASI
-# ============================================================
 
 SEED = 42
 IMG_SIZE = (224, 224)
@@ -31,9 +28,6 @@ print("=" * 60)
 print("TRAINING MODEL MOBILENETV2")
 print("=" * 60)
 
-# ============================================================
-# 2. LOAD DATASET
-# ============================================================
 
 train_ds = tf.keras.utils.image_dataset_from_directory(
     DATA_DIR / "train",
@@ -61,9 +55,6 @@ print("Nama kelas:", class_names)
 with open(MODEL_DIR / "class_names.json", "w") as f:
     json.dump(class_names, f, indent=4)
 
-# ============================================================
-# 3. CLASS WEIGHTS
-# ============================================================
 
 class_counts = np.zeros(num_classes, dtype=np.int64)
 
@@ -88,9 +79,6 @@ print("\nClass weights:")
 for name, weight in zip(class_names, weights):
     print(f"{name:15s}: {weight:.4f}")
 
-# ============================================================
-# 4. DATA AUGMENTATION
-# ============================================================
 
 data_augmentation = tf.keras.Sequential([
     layers.RandomFlip("horizontal"),
@@ -98,9 +86,6 @@ data_augmentation = tf.keras.Sequential([
     layers.RandomZoom(0.10),
 ], name="data_augmentation")
 
-# ============================================================
-# 5. LOAD MOBILENETV2 PRETRAINED
-# ============================================================
 
 print("\nMemuat MobileNetV2 pretrained ImageNet...")
 
@@ -110,24 +95,18 @@ base_model = tf.keras.applications.MobileNetV2(
     weights="imagenet"
 )
 
-# Membekukan backbone
 base_model.trainable = False
 
 print("MobileNetV2 berhasil dimuat.")
 print("Trainable backbone:", base_model.trainable)
 
-# ============================================================
-# 6. MEMBANGUN MODEL
-# ============================================================
 
 inputs = layers.Input(shape=(224, 224, 3))
 
 x = data_augmentation(inputs)
 
-# MobileNetV2 membutuhkan preprocessing -1 sampai 1
 x = tf.keras.applications.mobilenet_v2.preprocess_input(x)
 
-# Feature extraction
 x = base_model(x, training=False)
 
 x = layers.GlobalAveragePooling2D()(x)
@@ -151,9 +130,6 @@ model = models.Model(
     name="MobileNetV2"
 )
 
-# ============================================================
-# 7. COMPILE MODEL
-# ============================================================
 
 model.compile(
     optimizer=tf.keras.optimizers.Adam(
@@ -165,9 +141,6 @@ model.compile(
 
 model.summary()
 
-# ============================================================
-# 8. CALLBACKS
-# ============================================================
 
 callback_list = [
     callbacks.EarlyStopping(
@@ -193,9 +166,6 @@ callback_list = [
     )
 ]
 
-# ============================================================
-# 9. TRAINING
-# ============================================================
 
 print("\nMemulai training MobileNetV2...\n")
 
@@ -208,9 +178,6 @@ history = model.fit(
     verbose=1
 )
 
-# ============================================================
-# 10. SIMPAN HASIL
-# ============================================================
 
 history_df = pd.DataFrame(history.history)
 
@@ -221,9 +188,6 @@ history_df.to_csv(
 
 model.save(MODEL_DIR / "mobilenetv2_final.keras")
 
-# ============================================================
-# 11. HASIL AKHIR
-# ============================================================
 
 best_epoch = int(np.argmin(history.history["val_loss"]))
 

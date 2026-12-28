@@ -9,7 +9,6 @@ OUTPUT_DIR = Path("dataset_split")
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 RANDOM_STATE = 42
 
-# Persiapan folder output
 if OUTPUT_DIR.exists():
     shutil.rmtree(OUTPUT_DIR)
 
@@ -30,14 +29,12 @@ for class_dir in classes:
         print(f"Kelas dilewati: {class_dir.name}")
         continue
 
-    # 70% training, 30% sementara
     train_files, temp_files = train_test_split(
         images,
         test_size=0.30,
         random_state=RANDOM_STATE
     )
 
-    # 15% validation, 15% testing
     val_files, test_files = train_test_split(
         temp_files,
         test_size=0.50,

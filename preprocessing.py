@@ -2,19 +2,11 @@
 import tensorflow as tf
 from pathlib import Path
 
-# ==================================================
-# KONFIGURASI
-# ==================================================
-
 DATASET_DIR = Path("dataset_split")
 
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 16
 SEED = 42
-
-# ==================================================
-# LOAD DATASET
-# ==================================================
 
 train_ds = tf.keras.utils.image_dataset_from_directory(
     DATASET_DIR / "train",
@@ -41,10 +33,6 @@ test_ds = tf.keras.utils.image_dataset_from_directory(
     shuffle=False
 )
 
-# ==================================================
-# INFORMASI KELAS
-# ==================================================
-
 class_names = train_ds.class_names
 num_classes = len(class_names)
 
@@ -53,10 +41,6 @@ for index, name in enumerate(class_names):
     print(f"{index}: {name}")
 
 print("\nJumlah kelas:", num_classes)
-
-# ==================================================
-# NORMALISASI
-# ==================================================
 
 normalization = tf.keras.layers.Rescaling(1./255)
 
@@ -75,17 +59,9 @@ test_ds = test_ds.map(
     num_parallel_calls=tf.data.AUTOTUNE
 )
 
-# ==================================================
-# PREFETCH
-# ==================================================
-
 train_ds = train_ds.prefetch(tf.data.AUTOTUNE)
 val_ds = val_ds.prefetch(tf.data.AUTOTUNE)
 test_ds = test_ds.prefetch(tf.data.AUTOTUNE)
-
-# ==================================================
-# VALIDASI
-# ==================================================
 
 for images, labels in train_ds.take(1):
     print("\nBentuk batch gambar:", images.shape)
