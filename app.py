@@ -484,7 +484,7 @@ if menu == "Beranda":
         hero_text, hero_image = st.columns([6, 5], gap="large", vertical_alignment="center")
 
         with hero_text:
-            block('<div class="hero"><h1>Kenali Komponen Komputer dengan <em>Teknologi AI.</em></h1>'
+            block('<div class="hero"><h1>Dari Gambar Menjadi Informasi <em>: Identifikasi Komponen Komputer.</em></h1>'
                   '<p class="lead">Unggah foto komponen perangkat komputer, lalu model Deep Learning '
                   'berbasis MobileNetV2 akan mengidentifikasi jenisnya dari 14 kategori.</p></div>')
 
@@ -500,13 +500,13 @@ if menu == "Beranda":
     cards([
         ("◎", "Identifikasi Otomatis", "Mengenali komponen komputer melalui gambar."),
         ("◇", "Deep Learning", "Menggunakan teknologi CNN dan MobileNetV2."),
-        ("▣", "Grad-CAM", "Menampilkan visualisasi area gambar yang diperhatikan model AI."),
+        ("▣", "Grad-CAM", "Menampilkan area gambar yang berpengaruh terhadap hasil klasifikasi model."),
     ])
 
     section("Cara Kerja", "Cukup tiga langkah sederhana.")
     cards([
         ("1", "Unggah foto", "Unggah foto komponen komputer."),
-        ("2", "Analisis AI", "AI menganalisis gambar."),
+        ("2", "Analisis Gambar", "Sistem menganalisis gambar untuk mengenali jenis komponen komputer."),
         ("3", "Lihat hasil", "Hasil identifikasi ditampilkan."),
     ])
 
@@ -518,7 +518,7 @@ if menu == "Beranda":
 elif menu == "Identifikasi":
 
     block('<div class="title"><h1>Identifikasi Komponen</h1>'
-          '<p>Unggah gambar komponen komputer dan biarkan AI mengenalinya secara otomatis.</p></div>')
+          '<p>Unggah gambar komponen komputer dan biarkan sistem mengenalinya secara otomatis.</p></div>')
 
     col_upload, col_preview = st.columns(2, gap="large")
 
@@ -563,7 +563,7 @@ elif menu == "Identifikasi":
             st.warning("Silakan upload gambar terlebih dahulu.")
 
         else:
-            with st.spinner("AI sedang menganalisis gambar..."):
+            with st.spinner("Sistem sedang menganalisis gambar..."):
 
                 image = Image.open(uploaded_file).convert("RGB")
 
@@ -828,7 +828,7 @@ elif menu == "Tentang Model":
 
 block(
     '<div class="footer">'
-    '<div><b>PC Identification</b>Aplikasi AI untuk mengidentifikasi komponen perangkat komputer.</div>'
+    '<div><b>PC Identification</b>Aplikasi berbasis Deep Learning untuk mengidentifikasi komponen perangkat komputer melalui gambar.</div>'
     '<div><b>Teknologi</b>CNN · MobileNetV2 · TensorFlow · Streamlit · Grad-CAM</div>'
     '<div>© 2026 UAP - Deep Learning Project</div>'
     '</div>'
