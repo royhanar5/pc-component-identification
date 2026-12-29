@@ -1,3 +1,5 @@
+link web : https://pc-component-identification.streamlit.app/
+
 # Identifikasi Komponen Perangkat Komputer Menggunakan Deep Learning dengan CNN dan MobileNetV2
 
 Aplikasi web berbasis **Deep Learning** untuk mengidentifikasi berbagai jenis komponen perangkat komputer melalui gambar. Proyek ini membandingkan performa dua model, yaitu **Convolutional Neural Network (CNN)** dan **MobileNetV2**, dalam melakukan klasifikasi gambar ke dalam 14 kategori komponen komputer.
