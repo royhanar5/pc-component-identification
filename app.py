@@ -568,10 +568,8 @@ elif menu == "Identifikasi":
                         st.image(gradcam_image, caption="Visualisasi Grad-CAM", width="stretch")
 
                     st.caption(
-                        "Area berwarna menunjukkan bagian gambar "
-                        "yang berkontribusi terhadap prediksi model. "
-                        "Grad-CAM merupakan visualisasi interpretasi, "
-                        "bukan bukti pasti alasan model mengambil keputusan."
+                        "Grad-CAM merupakan teknik visualisasi yang digunakan untuk membantu "
+                        "melihat bagian gambar yang berkontribusi terhadap hasil prediksi model."
                     )
 
 
