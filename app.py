@@ -658,14 +658,13 @@ elif menu == "Tentang Model":
     section("Model yang Digunakan", "Dua pendekatan deep learning untuk klasifikasi gambar.")
     cards([
         ("C", "Convolutional Neural Network (CNN)",
-         "Model CNN yang dibangun dari awal (from scratch). "
-         "Model mempelajari fitur visual gambar melalui "
-         "lapisan convolution, pooling, dan fully connected."),
+         "Model CNN yang bangun dari awal atau from scratch. "
+         "Artinya, model tidak menggunakan bobot hasil pelatihan dari model lain. "
+         "Model belajar mengenali karakteristik gambar berdasarkan dataset yang saya miliki."),
         ("M", "MobileNetV2",
-         "Model CNN dengan bobot pretrained ImageNet "
-         "menggunakan pendekatan transfer learning. "
-         "Backbone digunakan untuk mengekstraksi fitur "
-         "dan classifier untuk mengenali 14 kelas komponen.")
+         "Model ini disebut transfer learning, yaitu memanfaatkan pengetahuan "
+         "yang sudah dipelajari model sebelumnya, kemudian menyesuaikannya "
+         "untuk menyelesaikan tugas baru.")
     ])
 
     section("Grafik Perbandingan Model", "Accuracy, precision, recall, dan F1-Score (%).")
